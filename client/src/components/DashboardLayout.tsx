@@ -52,9 +52,12 @@ interface NavItem {
 const navItems: NavItem[] = [
   { title: "Inicio", icon: Home, href: "/", roles: ["admin", "supplier", "retailer", "telesales"] },
   { title: "Fornecedores", icon: Building2, href: "/suppliers", roles: ["admin", "retailer", "telesales"] },
+  { title: "Gerenciar Fornecedores", icon: Building2, href: "/admin-suppliers", roles: ["admin"] },
   { title: "Campanhas", icon: Target, href: "/campaigns", roles: ["admin", "supplier", "retailer", "telesales"] },
   { title: "Produtos", icon: Package, href: "/products", roles: ["admin", "supplier"] },
-  { title: "Pedidos", icon: ShoppingCart, href: "/orders", roles: ["admin", "supplier", "retailer", "telesales"] },
+  { title: "Pedidos Recebidos", icon: ShoppingCart, href: "/supplier-orders", roles: ["supplier"] },
+  { title: "Consultar Pedidos", icon: ShoppingCart, href: "/retailer-orders", roles: ["retailer", "telesales"] },
+  { title: "Pedidos", icon: ShoppingCart, href: "/orders", roles: ["admin"] },
   { title: "Lojas", icon: Users, href: "/stores", roles: ["admin", "telesales"] },
   { title: "Cashback", icon: Wallet, href: "/cashback", roles: ["retailer"] },
   { title: "Arquivos", icon: FileText, href: "/files", roles: ["supplier"] },
@@ -160,10 +163,12 @@ export function DashboardLayout({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-56">
-                <DropdownMenuItem data-testid="menu-settings">
-                  <Settings className="h-4 w-4 mr-2" />
-                  Configuracoes
-                </DropdownMenuItem>
+                <Link href="/settings">
+                  <DropdownMenuItem data-testid="menu-settings">
+                    <Settings className="h-4 w-4 mr-2" />
+                    Configuracoes
+                  </DropdownMenuItem>
+                </Link>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={onLogout} data-testid="menu-logout">
                   <LogOut className="h-4 w-4 mr-2" />

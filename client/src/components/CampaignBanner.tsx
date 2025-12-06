@@ -1,3 +1,4 @@
+import { Link } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -87,10 +88,12 @@ export function CampaignBanner({
           </p>
         )}
         
-        <Button className="w-full gap-2" data-testid={`button-campaign-view-${id}`}>
-          Ver Produtos
-          <ArrowRight className="h-4 w-4" />
-        </Button>
+        <Link href={`/campaign/${id}/products`}>
+          <Button className="w-full gap-2" data-testid={`button-campaign-view-${id}`}>
+            Ver Produtos
+            <ArrowRight className="h-4 w-4" />
+          </Button>
+        </Link>
       </div>
     </Card>
   );

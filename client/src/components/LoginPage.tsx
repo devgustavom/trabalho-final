@@ -3,27 +3,40 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ThemeToggle } from "./ThemeToggle";
 import { ShoppingBag, Eye, EyeOff } from "lucide-react";
+import { authApi } from "@/lib/api";
 
 type UserRole = "admin" | "supplier" | "retailer" | "telesales";
 
 interface LoginPageProps {
-  onLogin: (role: UserRole) => void;
+  onLogin: (user: any, token: string) => void;
   isLoading?: boolean;
   error?: string;
 }
 
-export function LoginPage({ onLogin, isLoading, error }: LoginPageProps) {
-  const [username, setUsername] = useState("");
+export function LoginPage({ onLogin, isLoading: externalLoading, error: externalError }: LoginPageProps) {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedRole, setSelectedRole] = useState<UserRole>("retailer");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onLogin(selectedRole);
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      const response = await authApi.login(email, password);
+      localStorage.setItem("token", response.token);
+      localStorage.setItem("user", JSON.stringify(response.user));
+      onLogin(response.user, response.token);
+    } catch (err: any) {
+      setError(err.message || "Erro ao fazer login. Verifique suas credenciais.");
+    } finally {
+      setIsLoading(false);
+    }
   };
   
   return (
@@ -41,29 +54,29 @@ export function LoginPage({ onLogin, isLoading, error }: LoginPageProps) {
             <div>
               <CardTitle className="text-2xl">Central de Compras</CardTitle>
               <CardDescription className="mt-2">
-                Faca login para acessar a plataforma
+                Faça login para acessar a plataforma
               </CardDescription>
             </div>
           </CardHeader>
           
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
+              {(error || externalError) && (
                 <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-md">
-                  {error}
+                  {error || externalError}
                 </div>
               )}
               
               <div className="space-y-2">
-                <Label htmlFor="username">Usuario</Label>
+                <Label htmlFor="email">Email</Label>
                 <Input
-                  id="username"
-                  type="text"
-                  placeholder="Digite seu usuario"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  id="email"
+                  type="email"
+                  placeholder="Digite seu email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
-                  data-testid="input-username"
+                  data-testid="input-email"
                 />
               </div>
               
@@ -92,28 +105,13 @@ export function LoginPage({ onLogin, isLoading, error }: LoginPageProps) {
                 </div>
               </div>
               
-              <div className="space-y-2">
-                <Label htmlFor="role">Perfil de Acesso (Demo)</Label>
-                <Select value={selectedRole} onValueChange={(value: UserRole) => setSelectedRole(value)}>
-                  <SelectTrigger data-testid="select-role">
-                    <SelectValue placeholder="Selecione o perfil" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="retailer">Varejista</SelectItem>
-                    <SelectItem value="supplier">Fornecedor</SelectItem>
-                    <SelectItem value="admin">Administrador</SelectItem>
-                    <SelectItem value="telesales">Televendas</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
               <Button 
                 type="submit" 
                 className="w-full" 
-                disabled={isLoading}
+                disabled={isLoading || externalLoading}
                 data-testid="button-login"
               >
-                {isLoading ? "Entrando..." : "Entrar"}
+                {isLoading || externalLoading ? "Entrando..." : "Entrar"}
               </Button>
             </form>
             
