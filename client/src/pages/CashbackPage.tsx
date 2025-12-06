@@ -179,3 +179,5 @@ export function CashbackPage() {
     </div>
   );
 }
+
+export default CashbackPage;

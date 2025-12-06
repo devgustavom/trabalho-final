@@ -3,11 +3,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ThemeToggle } from "./ThemeToggle";
 import { ShoppingBag, Eye, EyeOff } from "lucide-react";
 
+type UserRole = "admin" | "supplier" | "retailer" | "telesales";
+
 interface LoginPageProps {
-  onLogin: (username: string, password: string) => void;
+  onLogin: (role: UserRole) => void;
   isLoading?: boolean;
   error?: string;
 }
@@ -16,10 +19,11 @@ export function LoginPage({ onLogin, isLoading, error }: LoginPageProps) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<UserRole>("retailer");
   
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onLogin(username, password);
+    onLogin(selectedRole);
   };
   
   return (
@@ -86,6 +90,21 @@ export function LoginPage({ onLogin, isLoading, error }: LoginPageProps) {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </Button>
                 </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="role">Perfil de Acesso (Demo)</Label>
+                <Select value={selectedRole} onValueChange={(value: UserRole) => setSelectedRole(value)}>
+                  <SelectTrigger data-testid="select-role">
+                    <SelectValue placeholder="Selecione o perfil" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="retailer">Varejista</SelectItem>
+                    <SelectItem value="supplier">Fornecedor</SelectItem>
+                    <SelectItem value="admin">Administrador</SelectItem>
+                    <SelectItem value="telesales">Televendas</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               
               <Button 

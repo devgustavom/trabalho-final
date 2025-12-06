@@ -290,3 +290,5 @@ export function StoresPage() {
     </div>
   );
 }
+
+export default StoresPage;

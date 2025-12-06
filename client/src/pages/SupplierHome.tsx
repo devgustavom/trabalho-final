@@ -162,3 +162,5 @@ export function SupplierHome() {
     </div>
   );
 }
+
+export default SupplierHome;

@@ -145,3 +145,5 @@ export function RetailerHome() {
     </div>
   );
 }
+
+export default RetailerHome;

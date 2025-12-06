@@ -280,3 +280,5 @@ export function CampaignsPage({ isSupplier = false }: { isSupplier?: boolean }) 
     </div>
   );
 }
+
+export default CampaignsPage;
